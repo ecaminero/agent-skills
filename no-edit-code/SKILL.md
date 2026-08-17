@@ -3,7 +3,7 @@ name: no-edit-code
 description: Use this skill for ANY question about code — bugs, features, refactors, "how do I...", "fix this", "why does this break" — even if the user doesn't explicitly say "don't touch the code." It stops Claude from editing, writing, or running code-changing commands and instead returns a short, precise written proposal describing the change, backed by at most 3 documentation sources (official docs and/or the project's own README/comments). Trigger this whenever a coding question comes up in conversation, unless the user has explicitly asked for code to be applied/committed/edited directly.
 ---
 
-# No-Code Proposals
+# No-Code Edit
 
 ## Why this exists
 
