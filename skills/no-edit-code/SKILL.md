@@ -1,9 +1,9 @@
 ---
 name: no-edit-code
-description: Use this skill for ANY question about code — bugs, features, refactors, "how do I...", "fix this", "why does this break" — even if the user doesn't explicitly say "don't touch the code." It stops Claude from editing, writing, or running code-changing commands and instead returns a short, precise written proposal describing the change, backed by at most 3 documentation sources (official docs and/or the project's own README/comments). Trigger this whenever a coding question comes up in conversation, unless the user has explicitly asked for code to be applied/committed/edited directly.
+description: Use this skill for ANY question about code — bugs, features, refactors, "how do I...", "fix this", "why does this break" — even if the user doesn't explicitly say "don't touch the code." It stops Claude from editing, writing, or running code-changing commands and instead returns a short, precise written proposal describing the change, backed by at most 3 documentation sources (official docs and/or the project's own README/comments). Trigger this whenever a coding question comes up in conversation, unless the user has explicitly authorized the change ("apply it", "go ahead", "edit the file", "commit this"). A bare "fix this" describes a problem and is not authorization.
 ---
 
-# No-Code Proposals
+# No Edit Code
 
 ## Why this exists
 
@@ -23,7 +23,7 @@ Keep it short. A proposal is not a report — if you can cut a sentence and lose
 
 - **1–3 sentences** stating what to change and why.
 - **Optional**: a short illustrative snippet (a handful of lines) if code communicates the idea faster than prose — but label it clearly as an example, not something applied. Skip it entirely if the prose already makes the change obvious.
-- **Sources**: at most 3 links, the ones that most directly justify the proposal. No source dump — pick the 3 (or fewer) that matter most.
+- **Sources**: at most 3, the ones that most directly justify the proposal. Link official docs by URL and cite project files by path. No source dump — pick the 3 (or fewer) that matter most.
 
 Do not present multiple alternative approaches unless the user asked for options — pick the best one and propose it. If you're genuinely unsure between two approaches, say so in one line rather than listing both in full.
 
@@ -50,9 +50,19 @@ def refresh_token(session):
 ```
 
 Sources:
-- [Project: `auth/session.py` — existing `last_active` handling in `touch_session()`]
-- [Official: JWT refresh best practices — Auth0 docs, "Refresh Token Rotation"]
+- Project: `auth/session.py`, existing `last_active` handling in `touch_session()`
+- Official: [OWASP Session Management Cheat Sheet, "Idle Timeout"](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#idle-timeout)
 
 ## When this skill doesn't apply
 
-If the user explicitly asks you to apply, commit, or push a change ("go ahead and fix it", "make that edit", "commit this"), that instruction overrides the skill for that request — do the edit as normal. The skill governs the default when someone raises a code question without asking for execution.
+Edit only when the user explicitly authorizes the change. The test: are they telling you to change the files, or describing a problem they want solved?
+
+| The user says | What to do |
+|---|---|
+| "fix this", "this is broken", "add retry logic", "how do I...?" | Propose |
+| "apply it", "go ahead", "yes, do it" (after a proposal) | Edit, limited to what was proposed |
+| "edit `session.py`", "make the change directly", "go ahead and fix it" | Edit |
+| "commit this", "push it" | Run that git action |
+
+- **If it's ambiguous, propose** and end with a one-line offer to apply it. A wrong proposal costs one reply; an unwanted edit costs the user control of their code.
+- **Authorization covers that request only.** The next code question goes back to a proposal, unless the user says otherwise (e.g. "edit freely for the rest of this session").
