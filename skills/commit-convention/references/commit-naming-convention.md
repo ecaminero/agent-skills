@@ -39,7 +39,7 @@ Co-authored-by: Jane Smith <jane@example.com>
 ```
 
 ```text
-fix: prevent race condition in user session handling
+Prevent race condition in user session handling
 
 When multiple requests tried to access the same user session
 simultaneously, it could lead to inconsistent state. Added
